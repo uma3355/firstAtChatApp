@@ -8,20 +8,26 @@ const { router: userRoutes } = require('./wesocketService/routes/userRoutes');
 const { router: conversationRoutes } = require('./wesocketService/routes/conversationRoutes');
 const { setupWebSocketHandlers } = require('./wesocketService/wsMessageHandler');
 const cors = require('cors');
+
 const app = express();
 const server = http.createServer(app);
-const wss = new WebSocket.Server({ 
-  server
-});
-app.use(cors({
-  origin: 'https://secret-sweetheart-toast.vercel.app',
-  credentials: true, // if you're using cookies or auth headers
-}));
+const wss = new WebSocket.Server({ server });
 
-const PORT = process.env.PORT
+const PORT = process.env.PORT || 8080;
+const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+
+app.use(cors({
+  origin: CORS_ORIGIN === '*' ? '*' : CORS_ORIGIN.split(','),
+  credentials: true
+}))
 // Middleware
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
 
 // Routes
 app.use('/api/users', userRoutes);
@@ -38,7 +44,7 @@ async function startServer() {
     await connectToDatabase();
     server.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
-      console.log(`WebSocket server is running on port ${PORT || 8080}`);
+      console.log(`WebSocket server is running on port ${PORT}`);
     });
   } catch (error) {
     console.error('Failed to start server:', error);

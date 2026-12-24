@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 
-const uri = process.env.MONGODB_URI || 'mongodb+srv://kmahesh3355:Al040Swrh2Ic3F06@cluster0.abpbexm.mongodb.net';
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  console.error('ERROR: MONGODB_URI environment variable is not set');
+  console.error('Please set MONGODB_URI in your .env file or environment variables');
+  process.exit(1);
+}
 
 async function connectToDatabase() {
   try {
